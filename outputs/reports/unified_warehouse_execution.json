@@ -2,7 +2,7 @@
     "project": "CityPulse",
     "deployment_mode": "LOCAL_DUCKDB",
     "batch_id": "citypulse_day09_001",
-    "execution_timestamp": "2026-12-30T08:17:30.983446+00:00",
+    "execution_timestamp": "2026-12-30T09:05:44.565182+00:00",
     "raw_records_loaded": {
         "vehicles": 500,
         "drivers": 1000,
@@ -60,7 +60,7 @@
         }
     ],
     "payment_processing": {
-        "run_id": "4cf963a5-4b32-4c08-b0e2-2be9318c9c44",
+        "run_id": "daf7ed77-654d-432d-9e5f-07463da35d56",
         "status": "SUCCESS",
         "input_count": 25002,
         "output_count": 25002,
@@ -102,5 +102,5 @@
     "trusted_revenue_publication": "NOT_ATTEMPTED",
     "status": "BATCH_PROCESSING_COMPLETED",
     "full_pipeline_acceptance": "PENDING",
-    "execution_seconds": 3.121
+    "execution_seconds": 5.846
 }

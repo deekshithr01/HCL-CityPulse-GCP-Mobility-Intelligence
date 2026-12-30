@@ -1,94 +1,155 @@
 
 from pathlib import Path
+import json
 import duckdb
-import pandas as pd
+
+from src.reconciliation.payment_reconciliation import run_reconciliation
 
 
 DATABASE = Path("data/citypulse.duckdb")
 SQL_FILE = Path("sql/analytics/citypulse_analytics.sql")
 OUTPUT_DIR = Path("outputs/analytics")
 
+REVENUE_QUERY_INDEX = 6
+
 
 def split_sql_queries(sql_content):
-    """Remove comment-only lines and split SQL statements."""
-
-    cleaned_lines = []
-
-    for line in sql_content.splitlines():
-        stripped = line.strip()
-
-        if stripped.startswith("--"):
-            continue
-
-        cleaned_lines.append(line)
-
-    cleaned_sql = "\n".join(cleaned_lines)
+    cleaned_lines = [
+        line for line in sql_content.splitlines()
+        if not line.strip().startswith("--")
+    ]
 
     return [
         query.strip()
-        for query in cleaned_sql.split(";")
+        for query in "\n".join(cleaned_lines).split(";")
         if query.strip()
     ]
 
 
-def run_analytics():
-    if not DATABASE.exists():
-        raise FileNotFoundError(f"Database not found: {DATABASE}")
+def run_analytics(
+    database_path=DATABASE,
+    sql_file=SQL_FILE,
+    output_dir=OUTPUT_DIR,
+):
+    database_path = Path(database_path)
+    sql_file = Path(sql_file)
+    output_dir = Path(output_dir)
 
-    if not SQL_FILE.exists():
-        raise FileNotFoundError(f"SQL file not found: {SQL_FILE}")
+    output_dir.mkdir(parents=True, exist_ok=True)
 
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    # Remove previous revenue output before evaluating the gate.
+    revenue_file = output_dir / "query_06.csv"
+    revenue_file.unlink(missing_ok=True)
 
-    sql_content = SQL_FILE.read_text(encoding="utf-8")
-    queries = split_sql_queries(sql_content)
+    if not database_path.exists():
+        raise FileNotFoundError(database_path)
 
-    print(f"\nDetected SQL queries: {len(queries)}")
+    if not sql_file.exists():
+        raise FileNotFoundError(sql_file)
 
-    if not queries:
-        raise ValueError("No SQL queries found. Check the SQL file.")
+    queries = split_sql_queries(
+        sql_file.read_text(encoding="utf-8")
+    )
 
-    con = duckdb.connect(str(DATABASE), read_only=True)
+    if len(queries) != 10:
+        raise ValueError("Expected exactly ten analytics queries")
 
-    successful = 0
-    failed = 0
+    # Recompute reconciliation against the current database.
+    gate_error = None
 
     try:
-        print("\nCITYPULSE ANALYTICS EXECUTION")
-        print("=" * 60)
+        reconciliation = run_reconciliation(str(database_path))
+        gate = reconciliation["publication_gate"]
 
+        allowed = (
+            gate.get("trusted_revenue_publication_allowed") is True
+            and type(gate.get("critical_issue_count")) is int
+            and gate["critical_issue_count"] == 0
+            and gate.get("critical_issues") == []
+            and gate.get("status") == "PASS"
+        )
+
+    except Exception as error:
+        allowed = False
+        gate_error = str(error)
+
+    results = []
+
+    con = duckdb.connect(str(database_path), read_only=True)
+
+    try:
         for index, query in enumerate(queries, start=1):
-            output_file = OUTPUT_DIR / f"query_{index:02d}.csv"
+            output_file = output_dir / f"query_{index:02d}.csv"
+
+            if index == REVENUE_QUERY_INDEX and not allowed:
+                results.append({
+                    "query": index,
+                    "status": "BLOCKED",
+                    "reason": "Trusted revenue gate denied publication"
+                })
+
+                print(f"Query {index:02d}: BLOCKED")
+                continue
 
             try:
+                output_file.unlink(missing_ok=True)
+
                 result = con.execute(query).fetchdf()
                 result.to_csv(output_file, index=False)
 
-                print(
-                    f"Query {index:02d}: PASSED | "
-                    f"{len(result)} rows"
-                )
+                results.append({
+                    "query": index,
+                    "status": "PASS",
+                    "rows": len(result)
+                })
 
-                successful += 1
+                print(f"Query {index:02d}: PASS | {len(result)} rows")
 
             except Exception as error:
-                print(f"\nQuery {index:02d}: FAILED")
-                print(f"Reason: {error}")
-                failed += 1
+                output_file.unlink(missing_ok=True)
+
+                results.append({
+                    "query": index,
+                    "status": "FAIL",
+                    "error": str(error)
+                })
+
+                print(f"Query {index:02d}: FAIL | {error}")
 
     finally:
         con.close()
 
-    print("\n" + "=" * 60)
-    print(f"Successful queries: {successful}")
-    print(f"Failed queries:     {failed}")
-    print(f"Total queries:      {len(queries)}")
+    successful = sum(r["status"] == "PASS" for r in results)
+    failed = sum(r["status"] == "FAIL" for r in results)
+    blocked = sum(r["status"] == "BLOCKED" for r in results)
 
-    if failed:
-        print("\nANALYTICS VALIDATION: REVIEW REQUIRED")
-    else:
-        print("\nALL ANALYTICAL QUERIES EXECUTED SUCCESSFULLY.")
+    report = {
+        "status": "FAILED" if failed or gate_error else "SUCCESS",
+        "total_queries": len(queries),
+        "successful_queries": successful,
+        "failed_queries": failed,
+        "blocked_queries": blocked,
+        "trusted_revenue_publication_allowed": allowed,
+        "trusted_revenue_published": (
+            allowed and revenue_file.exists()
+        ),
+        "gate_error": gate_error,
+        "query_results": results
+    }
+
+    (output_dir / "analytics_execution.json").write_text(
+        json.dumps(report, indent=2),
+        encoding="utf-8"
+    )
+
+    print("\nSuccessful queries:", successful)
+    print("Failed queries:", failed)
+    print("Blocked queries:", blocked)
+    print("Analytics status:", report["status"])
+
+    return report
 
 
 if __name__ == "__main__":
-    run_analytics()
+    report = run_analytics()
+    raise SystemExit(0 if report["status"] == "SUCCESS" else 1)

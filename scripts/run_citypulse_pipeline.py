@@ -185,7 +185,118 @@ def lifecycle():
         con.close()
 
 
-status = "CORE_PIPELINE_COMPLETED"
+
+from src.reconciliation.payment_reconciliation import (
+    run_reconciliation
+)
+from src.reconciliation.source_target_reconciliation import (
+    run_source_target_reconciliation
+)
+from src.analytics.run_analytics import run_analytics
+
+
+integration_results = {}
+
+
+def source_target_reconciliation():
+    report = run_source_target_reconciliation(
+        database_path=DB,
+        output_path=ROOT / "outputs/reports/unified_source_target_reconciliation.json"
+    )
+
+    integration_results["source_target_reconciliation"] = report
+
+    if report["overall_status"] not in {
+        "PASS", "PASS_WITH_EXPLAINED_EXCEPTIONS"
+    }:
+        raise RuntimeError("Source-to-target reconciliation failed")
+
+    def verify_differences(value):
+        if isinstance(value, dict):
+            if "unexplained_difference" in value:
+                if value["unexplained_difference"] != 0:
+                    raise RuntimeError(
+                        "Unexplained table-level discrepancy"
+                    )
+            for item in value.values():
+                verify_differences(item)
+        elif isinstance(value, list):
+            for item in value:
+                verify_differences(item)
+
+    verify_differences(report)
+
+    return {
+        "overall_status": report["overall_status"],
+        "unexplained_differences": 0
+    }
+
+
+def payment_reconciliation():
+    report = run_reconciliation(str(DB))
+
+    integration_results["payment_reconciliation"] = report
+
+    output = ROOT / "outputs/reports/unified_payment_reconciliation.json"
+    output.write_text(json.dumps(report, indent=2, default=str))
+
+    gate = report["publication_gate"]
+
+    if gate["status"] not in {"PASS", "BLOCKED"}:
+        raise RuntimeError("Invalid publication gate status")
+
+    if type(gate["critical_issue_count"]) is not int:
+        raise RuntimeError("Invalid critical issue count")
+
+    if gate["critical_issue_count"] != len(gate["critical_issues"]):
+        raise RuntimeError("Inconsistent critical issue count")
+
+    allowed = gate["critical_issue_count"] == 0
+
+    if gate["trusted_revenue_publication_allowed"] is not allowed:
+        raise RuntimeError("Inconsistent publication gate")
+
+    if gate["status"] != ("PASS" if allowed else "BLOCKED"):
+        raise RuntimeError("Inconsistent publication status")
+
+    return gate
+
+
+def operational_analytics():
+    report = run_analytics(
+        database_path=DB,
+        sql_file=ROOT / "sql/analytics/citypulse_analytics.sql",
+        output_dir=ROOT / "outputs/analytics/unified"
+    )
+
+    integration_results["operational_analytics"] = report
+
+    if report["status"] != "SUCCESS":
+        raise RuntimeError("Analytics execution failed")
+
+    gate = integration_results[
+        "payment_reconciliation"
+    ]["publication_gate"]
+
+    allowed = gate["trusted_revenue_publication_allowed"]
+
+    if report["trusted_revenue_published"] is not allowed:
+        raise RuntimeError("Revenue publication gate violation")
+
+    if report["failed_queries"] != 0:
+        raise RuntimeError("Analytics query failure")
+
+    if report["successful_queries"] != (10 if allowed else 9):
+        raise RuntimeError("Unexpected successful query count")
+
+    if report["blocked_queries"] != (0 if allowed else 1):
+        raise RuntimeError("Unexpected blocked query count")
+
+    return report
+
+
+status = "PIPELINE_COMPLETED"
+
 
 try:
     stage("Dataset generation", generate)
@@ -194,6 +305,10 @@ try:
     stage("Warehouse processing", warehouse)
     stage("Streaming warehouse adapter", streaming_adapter)
     stage("Lifecycle reconstruction", lifecycle)
+    stage("Source-to-target reconciliation", source_target_reconciliation)
+    stage("Payment reconciliation", payment_reconciliation)
+    stage("Protected operational analytics", operational_analytics)
+
 
 except Exception as exc:
     status = "FAILED"
@@ -213,9 +328,18 @@ finally:
         "execution_seconds": round(
             time.perf_counter() - pipeline_start, 3
         ),
-        "payment_reconciliation": "PENDING_INTEGRATION",
-        "operational_analytics": "PENDING_INTEGRATION",
-        "trusted_revenue_publication": "NOT_ATTEMPTED",
+        "payment_reconciliation": integration_results.get("payment_reconciliation", "NOT_ATTEMPTED"),
+        "operational_analytics": integration_results.get("operational_analytics", "NOT_ATTEMPTED"),
+        "trusted_revenue_publication": (
+            "PUBLISHED"
+            if integration_results.get("operational_analytics", {}).get("trusted_revenue_published")
+            else "BLOCKED"
+            if integration_results.get("operational_analytics", {}).get("blocked_queries") == 1
+            else "NOT_ATTEMPTED"
+        ),
+        "source_target_reconciliation": integration_results.get(
+            "source_target_reconciliation", "NOT_ATTEMPTED"
+        ),
         "full_acceptance_completed": False
     }
 

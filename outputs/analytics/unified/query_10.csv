@@ -1,0 +1,2 @@
+total_input_records,total_output_records,total_rejected_records,total_duplicate_records,rejection_log_records,pipeline_runs,successful_runs,unsuccessful_runs,last_pipeline_completion,output_acceptance_percent
+25002.0,25002.0,0.0,0.0,1,1,1,0,2026-12-30 14:35:44.544581+05:30,100.0
