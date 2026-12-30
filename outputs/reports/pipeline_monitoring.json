@@ -1,0 +1,20 @@
+{
+    "generated_at": "2026-12-30T08:52:51.007823+00:00",
+    "total_runs": 1,
+    "successful_runs": 1,
+    "failed_runs": 0,
+    "total_rejected_records": 0,
+    "total_duplicate_records": 0,
+    "latest_execution": {
+        "run_id": "76e0a230-bcf4-4529-a188-88871f534dd6",
+        "pipeline_stage": "PAYMENT_REFINEMENT",
+        "status": "SUCCESS",
+        "input_count": 25002,
+        "output_count": 25002,
+        "rejected_count": 0,
+        "duplicate_count": 0,
+        "duration_seconds": 0.098408,
+        "freshness_minutes": 84.71228294999999,
+        "error_message": null
+    }
+}
