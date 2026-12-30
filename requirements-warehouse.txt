@@ -1,0 +1,9 @@
+duckdb
+pandas
+pyarrow
+google-cloud-bigquery
+google-cloud-storage
+google-auth
+db-dtypes
+python-dotenv
+pytest
