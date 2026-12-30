@@ -1,0 +1,67 @@
+{
+    "project": "CityPulse",
+    "report_generated_at": "2026-12-30T07:53:19.492904+00:00",
+    "database": "C:\\Users\\ARPITHA J\\Desktop\\HCL-CityPulse-GCP-Mobility-Intelligence\\data\\citypulse.duckdb",
+    "reconciliation": {
+        "payment_totals": {
+            "total_payment_records": 25002,
+            "unique_payment_ids": 25002,
+            "total_payment_amount": "18306939.15",
+            "successful_payment_amount": "17996397.44"
+        },
+        "trip_count": 25000,
+        "payment_status_summary": [
+            {
+                "payment_status": "FAILED",
+                "payment_count": 1767,
+                "total_amount": "0.00"
+            },
+            {
+                "payment_status": "PARTIAL",
+                "payment_count": 765,
+                "total_amount": "310541.71"
+            },
+            {
+                "payment_status": "SUCCESS",
+                "payment_count": 22470,
+                "total_amount": "17996397.44"
+            }
+        ],
+        "duplicate_transaction_references": [
+            {
+                "transaction_reference": "TXN0000001",
+                "record_count": 2,
+                "distinct_payment_ids": 2,
+                "distinct_trips": 1
+            }
+        ],
+        "orphan_payments": [
+            {
+                "payment_id": "PAY_ORPHAN_001",
+                "trip_id": "TRP9999999",
+                "amount": "500.00",
+                "payment_status": "SUCCESS",
+                "transaction_reference": "TXN_ORPHAN_001"
+            }
+        ],
+        "fare_mismatches": [
+            {
+                "trip_id": "TRP0000001",
+                "trip_status": "CANCELLED",
+                "expected_fare": "240.19",
+                "paid_amount": "480.38",
+                "difference": "240.19"
+            }
+        ]
+    },
+    "publication_gate": {
+        "status": "BLOCKED",
+        "trusted_revenue_publication_allowed": false,
+        "critical_issue_count": 3,
+        "critical_issues": [
+            "DUPLICATE_TRANSACTION_REFERENCE",
+            "ORPHAN_PAYMENT",
+            "PAYMENT_FARE_MISMATCH"
+        ]
+    }
+}
