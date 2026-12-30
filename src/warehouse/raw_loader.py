@@ -1,3 +1,4 @@
+import pyarrow as pa
 import csv
 import hashlib
 import json
@@ -109,6 +110,41 @@ def load_raw(con, table, source_path, batch_id):
         ])
 
     if rows:
-        con.executemany(sql, rows)
+        chunk_size = 10000
+
+        quoted_columns = ", ".join(
+            f'"{column}"' for column in columns
+        )
+
+        for offset in range(0, len(rows), chunk_size):
+            chunk = rows[offset:offset + chunk_size]
+
+            arrow_table = pa.table({
+                column: [
+                    row[index] for row in chunk
+                ]
+                for index, column in enumerate(columns)
+            })
+
+            # Consume any outstanding query result
+            # before registering the Arrow batch.
+            con.fetchall()
+
+            con.register(
+                "_citypulse_raw_bulk_stage",
+                arrow_table
+            )
+
+            try:
+                con.execute(
+                    f"INSERT INTO citypulse_raw.{table} "
+                    f"({quoted_columns}) "
+                    f"SELECT {quoted_columns} "
+                    f"FROM _citypulse_raw_bulk_stage"
+                ).fetchall()
+            finally:
+                con.unregister(
+                    "_citypulse_raw_bulk_stage"
+                )
 
     return len(rows)
