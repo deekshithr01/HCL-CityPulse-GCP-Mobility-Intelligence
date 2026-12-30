@@ -1,0 +1,27 @@
+{
+  "deployment_mode": "local",
+  "processing_engine": "python",
+  "topics": {
+    "TRIP_STATUS": "trip-status",
+    "GPS": "gps-events",
+    "PAYMENT": "payment-events"
+  },
+  "max_delivery_attempts": 3,
+  "batch_size": 100,
+  "window_minutes": 5,
+  "allowed_lateness_minutes": 10,
+  "deduplication_key": "event_id",
+  "late_event_policy": "quarantine_and_controlled_backfill",
+  "timezone": "UTC",
+  "schema_version": "1.0",
+  "state_database": "data/streaming/state.db",
+  "output_directory": "outputs/streaming",
+  "outputs": {
+    "processed_events": "processed_events.json",
+    "window_aggregates": "window_aggregates.json",
+    "late_events": "late_events.json",
+    "quarantine": "quarantine.json",
+    "dead_letters": "dead_letters.json",
+    "processing_summary": "processing_summary.json"
+  }
+}

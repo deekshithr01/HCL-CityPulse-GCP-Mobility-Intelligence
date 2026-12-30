@@ -1,0 +1,41 @@
+{
+  "project_name": "CityPulse",
+  "environment": "development",
+  "deployment_mode": "local",
+  "gcp": {
+    "project_id": null,
+    "region": "asia-south1",
+    "bigquery_location": "asia-south1",
+    "storage_bucket": null
+  },
+  "synthetic_data": {
+    "random_seed": 42,
+    "target_trips": 25000,
+    "target_gps_events": 50000
+  },
+  "storage": {
+    "raw": "data/raw",
+    "refined": "data/refined",
+    "curated": "data/curated",
+    "quarantine": "data/quarantine",
+    "marts": "data/marts"
+  },
+  "warehouse": {
+    "raw_dataset": "citypulse_raw",
+    "refined_dataset": "citypulse_refined",
+    "mart_dataset": "citypulse_mart",
+    "local_database": "data/citypulse.duckdb"
+  },
+  "streaming": {
+    "window_minutes": 5,
+    "allowed_lateness_minutes": 10,
+    "deduplication_key": "event_id",
+    "late_event_policy": "quarantine_and_controlled_backfill"
+  },
+  "standards": {
+    "timezone": "UTC",
+    "currency": "INR",
+    "schema_version": "1.0",
+    "encoding": "UTF-8"
+  }
+}
