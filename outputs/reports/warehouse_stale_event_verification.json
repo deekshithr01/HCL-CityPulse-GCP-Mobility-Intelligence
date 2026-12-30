@@ -1,0 +1,17 @@
+{
+  "incident": "INC-02",
+  "trip_id": "TRP0000002",
+  "original_status": "COMPLETED",
+  "final_status": "COMPLETED",
+  "injected_event": "STARTED",
+  "checks": {
+    "stale_event_older_than_watermark": true,
+    "terminal_status_preserved": true,
+    "watermark_preserved": true,
+    "latest_event_preserved": true,
+    "invalid_sequence_detected": true
+  },
+  "passed": 5,
+  "total": 5,
+  "status": "PASS"
+}
