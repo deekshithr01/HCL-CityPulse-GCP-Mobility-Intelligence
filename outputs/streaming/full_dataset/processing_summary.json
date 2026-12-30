@@ -1,0 +1,18 @@
+{
+  "received": 193889,
+  "accepted": 193887,
+  "duplicates": 1,
+  "rejected": 1,
+  "late": 0,
+  "out_of_order": 85763,
+  "retries": 0,
+  "input_records": 193889,
+  "stored_accepted_events": 193887,
+  "stored_late_events": 0,
+  "stored_quarantined_records": 1,
+  "dead_letter_count": 1,
+  "window_count": 87359,
+  "execution_seconds": 79.09,
+  "accounted_records": 193889,
+  "reconciliation_status": "PASSED"
+}
