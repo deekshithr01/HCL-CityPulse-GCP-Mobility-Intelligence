@@ -1,0 +1,59 @@
+{
+  "version": "1.0",
+  "project": "CityPulse",
+  "environment": "development",
+  "deployment_mode": "local",
+  "access_control_model": "RBAC",
+  "default_policy": "DENY",
+  "roles": {
+    "ingestion": {
+      "description": "Responsible for landing incoming source data.",
+      "permissions": [
+        {
+          "resource": "raw",
+          "actions": ["read", "write"]
+        },
+        {
+          "resource": "quarantine",
+          "actions": ["write"]
+        }
+      ]
+    },
+    "processing": {
+      "description": "Responsible for validating and transforming source data.",
+      "permissions": [
+        {
+          "resource": "raw",
+          "actions": ["read"]
+        },
+        {
+          "resource": "refined",
+          "actions": ["read", "write"]
+        },
+        {
+          "resource": "curated",
+          "actions": ["read", "write"]
+        },
+        {
+          "resource": "quarantine",
+          "actions": ["read", "write"]
+        }
+      ]
+    },
+    "analytics": {
+      "description": "Responsible for querying approved analytical datasets.",
+      "permissions": [
+        {
+          "resource": "marts",
+          "actions": ["read"]
+        }
+      ]
+    }
+  },
+  "security_controls": {
+    "least_privilege": true,
+    "deny_unlisted_permissions": true,
+    "secrets_in_source_code": false,
+    "sensitive_identifiers": "pseudonymized"
+  }
+}
