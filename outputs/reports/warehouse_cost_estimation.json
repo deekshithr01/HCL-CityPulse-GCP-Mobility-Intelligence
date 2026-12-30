@@ -1,0 +1,12 @@
+{
+    "daily_records": 25000,
+    "total_partitions": 30,
+    "selected_partitions": 1,
+    "assumed_bytes_per_record": 512,
+    "total_records": 750000,
+    "broad_scan_bytes": 384000000,
+    "filtered_scan_bytes": 12800000,
+    "saved_bytes": 371200000,
+    "scan_reduction_percentage": 96.67,
+    "measurement_type": "THEORETICAL_ESTIMATE"
+}

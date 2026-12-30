@@ -247,3 +247,12 @@ data/marts/*
 # Runtime files
 logs/*.log
 .DS_Store
+
+# Local warehouse files
+*.duckdb
+*.duckdb.wal
+*.duckdb.tmp/
+
+# Generated streaming runtime artifacts
+/data/streaming/
+/outputs/streaming/unified/

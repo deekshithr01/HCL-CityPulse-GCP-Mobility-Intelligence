@@ -1,0 +1,106 @@
+{
+    "project": "CityPulse",
+    "deployment_mode": "LOCAL_DUCKDB",
+    "batch_id": "citypulse_day09_001",
+    "execution_timestamp": "2026-12-30T09:05:44.565182+00:00",
+    "raw_records_loaded": {
+        "vehicles": 500,
+        "drivers": 1000,
+        "trips": 25000,
+        "gps_events": 50003,
+        "payments": 25002,
+        "service_incidents": 1000,
+        "stream_events": 118884
+    },
+    "entity_processing": [
+        {
+            "table": "vehicles",
+            "input_count": 500,
+            "output_count": 500,
+            "duplicate_count": 0,
+            "rejected_count": 0,
+            "persistent_count": 500,
+            "reconciled": true
+        },
+        {
+            "table": "drivers",
+            "input_count": 1000,
+            "output_count": 1000,
+            "duplicate_count": 0,
+            "rejected_count": 0,
+            "persistent_count": 1000,
+            "reconciled": true
+        },
+        {
+            "table": "trips",
+            "input_count": 25000,
+            "output_count": 25000,
+            "duplicate_count": 0,
+            "rejected_count": 0,
+            "persistent_count": 25000,
+            "reconciled": true
+        },
+        {
+            "table": "gps_events",
+            "input_count": 50003,
+            "output_count": 50001,
+            "duplicate_count": 1,
+            "rejected_count": 1,
+            "persistent_count": 50001,
+            "reconciled": true
+        },
+        {
+            "table": "service_incidents",
+            "input_count": 1000,
+            "output_count": 1000,
+            "duplicate_count": 0,
+            "rejected_count": 0,
+            "persistent_count": 1000,
+            "reconciled": true
+        }
+    ],
+    "payment_processing": {
+        "run_id": "daf7ed77-654d-432d-9e5f-07463da35d56",
+        "status": "SUCCESS",
+        "input_count": 25002,
+        "output_count": 25002,
+        "duplicate_count": 0,
+        "rejected_count": 0,
+        "reconciled": true,
+        "valid_percentage": 100.0,
+        "persistent_payment_count": 25002,
+        "persistent_payment_total": "18306939.15",
+        "persistent_rejection_count": 1
+    },
+    "refined_trip_event_count": 0,
+    "lifecycle_count": 0,
+    "lifecycle_status": "AWAITING_STREAMING_INTEGRATION",
+    "warehouse_counts": {
+        "citypulse_raw": {
+            "drivers": 1000,
+            "gps_events": 50003,
+            "payments": 25002,
+            "service_incidents": 1000,
+            "stream_events": 118884,
+            "trips": 25000,
+            "vehicles": 500
+        },
+        "citypulse_refined": {
+            "drivers": 1000,
+            "gps_events": 50001,
+            "payments": 25002,
+            "processing_runs": 1,
+            "rejected_events": 1,
+            "service_incidents": 1000,
+            "trip_events": 0,
+            "trip_lifecycle": 0,
+            "trips": 25000,
+            "vehicles": 500
+        },
+        "citypulse_mart": {}
+    },
+    "trusted_revenue_publication": "NOT_ATTEMPTED",
+    "status": "BATCH_PROCESSING_COMPLETED",
+    "full_pipeline_acceptance": "PENDING",
+    "execution_seconds": 5.846
+}

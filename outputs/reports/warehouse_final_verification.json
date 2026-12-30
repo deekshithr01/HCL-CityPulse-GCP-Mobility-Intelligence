@@ -1,0 +1,19 @@
+{
+    "verification_checks": {
+        "Raw loading consistency": true,
+        "Entity processing consistency": true,
+        "Warehouse table consistency": true,
+        "Payment processing consistency": true,
+        "Three successful replays": true,
+        "Raw arrival preservation": true,
+        "Optimized batch completion": true
+    },
+    "passed_checks": 7,
+    "total_checks": 7,
+    "original_execution_seconds": 244.399,
+    "optimized_execution_seconds": 5.958,
+    "speedup": 41.02,
+    "time_reduction_percentage": 97.56,
+    "raw_records_after_replay": 885556,
+    "status": "PASS"
+}
