@@ -141,3 +141,27 @@ Total rows across the eight business/refined tables: 246,386. This is a table-ro
 The local ingestion pipeline successfully validated seven datasets containing 221,389 records, retained 221,386 valid records, and quarantined three invalid records.
 
 Batch orchestration completed successfully. Entity transformations, payment refinement, trip-event transformation, and trip lifecycle reconstruction were also verified using the local DuckDB warehouse.
+
+---
+
+## Final Integrated Release Verification
+
+Date: 30 December 2026
+
+| Verification | Result |
+|---|---|
+| Final combined regression | 218/218 PASS |
+| Regression execution time | 5.96 seconds |
+| Unified pipeline baseline | 9/9 PASS |
+| Pipeline execution time | 42.891 seconds |
+| Source-to-target reconciliation | PASS_WITH_EXPLAINED_EXCEPTIONS |
+| Critical payment issues | 3 |
+| Revenue publication | BLOCKED |
+| Successful analytics | 9 |
+| Failed analytics | 0 |
+| Blocked analytics | 1 |
+| Team contribution ancestry | 6/6 PASS |
+
+See final_acceptance_report.md for the detailed assessment,
+failure recovery evidence and remaining verification limitations.
+
