@@ -88,3 +88,53 @@ not an operating-system or infrastructure crash.
 
 Full team mart integration, abrupt process termination
 testing and live BigQuery recovery remain pending.
+
+## Defect Resolution and Verification
+
+### Defect ID
+
+WH-INC05-001
+
+### Observed Error
+
+DuckDB BinderException during pipeline checkpoint upsert.
+
+The initial INC-05 test execution resulted in
+12 failures while all 57 existing warehouse tests passed.
+
+### Root Cause
+
+CURRENT_TIMESTAMP was interpreted as a column reference
+within the ON CONFLICT DO UPDATE SQL expression.
+
+### Corrective Action
+
+Replaced affected timestamp update expressions with now().
+
+### Verified Results
+
+- INC-05 failure-injection tests: 12/12 PASS
+- Pass percentage: 100%
+- Execution time: 1.21 seconds
+- Refined data preservation: PASS
+- Mart publication rollback: PASS
+- Recovery reconciliation: PASS
+- Replay protection: PASS
+- Raw data preservation: PASS
+- Existing mart preservation: PASS
+- Recovery through new database connection: PASS
+
+### Defect Status
+
+RESOLVED for the controlled local INC-05 test suite.
+
+Updated screenshot evidence replaces the initial
+failed execution screenshots.
+
+### Lessons Learned
+
+SQL syntax compatibility must be verified against
+the actual execution engine.
+
+A successful Git commit does not establish that
+automated tests have passed.

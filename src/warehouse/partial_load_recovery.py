@@ -65,7 +65,7 @@ def start_attempt(con, batch_id):
             mart_status = 'PENDING',
             pipeline_status = 'RUNNING',
             last_error = NULL,
-            updated_at = CURRENT_TIMESTAMP
+            updated_at = now()
     """, [batch_id])
 
 
@@ -85,7 +85,7 @@ def update_checkpoint(
             mart_status = ?,
             pipeline_status = ?,
             last_error = ?,
-            updated_at = CURRENT_TIMESTAMP
+            updated_at = now()
         WHERE batch_id = ?
     """, [
         refined_status,
