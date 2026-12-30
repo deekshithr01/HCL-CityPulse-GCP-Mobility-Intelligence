@@ -1,0 +1,109 @@
+{
+  "project": "CityPulse",
+  "batch_id": "citypulse_day09_001",
+  "deployment_mode": "LOCAL_SIMULATION",
+  "timestamp": "2026-12-30T08:17:39.390019+00:00",
+  "status": "CORE_PIPELINE_COMPLETED",
+  "stages_passed": 6,
+  "stages": [
+    {
+      "stage": "Dataset generation",
+      "status": "PASS",
+      "seconds": 1.199,
+      "details": {
+        "source_files": 7
+      }
+    },
+    {
+      "stage": "Batch ingestion",
+      "status": "PASS",
+      "seconds": 1.116,
+      "details": {
+        "batch_id": "citypulse_day09_001",
+        "pipeline": "CityPulse Data Ingestion",
+        "status": "SUCCESS",
+        "started_at": "2026-12-30T08:17:12.785734+00:00",
+        "completed_at": "2026-12-30T08:17:13.857055+00:00",
+        "duration_seconds": 1.07,
+        "max_attempts": 3,
+        "attempts_completed": 1,
+        "retry_delay_seconds": 2,
+        "attempt_history": [
+          {
+            "attempt": 1,
+            "started_at": "2026-12-30T08:17:12.785992+00:00",
+            "completed_at": "2026-12-30T08:17:13.856902+00:00",
+            "status": "SUCCESS",
+            "duration_seconds": 1.07,
+            "exit_code": 0,
+            "stdout": "\nCITYPULSE COMPLETE INGESTION VALIDATION\n=============================================\n\nDataset: trips.csv\nTotal: 25000\nValid: 25000\nQuarantined: 0\nReasons: {}\n\nDataset: gps_events.json\nTotal: 50003\nValid: 50001\nQuarantined: 2\nReasons: {'DUPLICATE_EVENT_ID': 1, 'INVALID_LATITUDE': 1}\n\nDataset: payments.csv\nTotal: 25002\nValid: 25001\nQuarantined: 1\nReasons: {'INVALID_TRIP_REFERENCE': 1}\n\nDataset: vehicles.csv\nTotal: 500\nValid: 500\nQuarantined: 0\nReasons: {}\n\nDataset: drivers.csv\nTotal: 1000\nValid: 1000\nQuarantined: 0\nReasons: {}\n\nDataset: service_incidents.csv\nTotal: 1000\nValid: 1000\nQuarantined: 0\nReasons: {}\n\nDataset: stream_events.json\nTotal: 118884\nValid: 118884\nQuarantined: 0\nReasons: {}\n\nOVERALL SUMMARY\n=============================================\nTotal records: 221389\nValid records: 221386\nQuarantined records: 3\nValidation report: outputs/reports/ingestion_validation.json\n",
+            "stderr": ""
+          }
+        ],
+        "validation_report": "outputs/reports/ingestion_validation.json"
+      }
+    },
+    {
+      "stage": "Streaming processing",
+      "status": "PASS",
+      "seconds": 13.807,
+      "details": {
+        "received": 193889,
+        "accepted": 193887,
+        "duplicates": 1,
+        "rejected": 1,
+        "late": 0,
+        "out_of_order": 85763,
+        "retries": 0,
+        "input_records": 193889,
+        "stored_accepted_events": 193887,
+        "stored_late_events": 0,
+        "stored_quarantined_records": 1,
+        "dead_letter_count": 1,
+        "window_count": 87359,
+        "execution_seconds": 11.91,
+        "accounted_records": 193889,
+        "reconciliation_status": "PASSED"
+      }
+    },
+    {
+      "stage": "Warehouse processing",
+      "status": "PASS",
+      "seconds": 3.376,
+      "details": {
+        "status": "BATCH_PROCESSING_COMPLETED"
+      }
+    },
+    {
+      "stage": "Streaming warehouse adapter",
+      "status": "PASS",
+      "seconds": 1.42,
+      "details": {
+        "input_records": 193887,
+        "trip_events": 118884,
+        "non_trip_events": 75003,
+        "valid_unique_events": 118884,
+        "duplicate_events": 0,
+        "rejected_events": 0,
+        "previously_loaded_events": 0,
+        "newly_inserted_events": 118884,
+        "persistent_trip_events": 118884,
+        "reconciliation_status": "PASS"
+      }
+    },
+    {
+      "stage": "Lifecycle reconstruction",
+      "status": "PASS",
+      "seconds": 6.927,
+      "details": {
+        "reconstructed_trips": 25000,
+        "final_state_mismatches": 0
+      }
+    }
+  ],
+  "execution_seconds": 27.845,
+  "payment_reconciliation": "PENDING_INTEGRATION",
+  "operational_analytics": "PENDING_INTEGRATION",
+  "trusted_revenue_publication": "NOT_ATTEMPTED",
+  "full_acceptance_completed": false
+}

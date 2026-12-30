@@ -1,0 +1,7 @@
+{
+  "batch_id": "citypulse_day09_001",
+  "deployment_mode": "LOCAL_DUCKDB",
+  "reconstructed_trips": 25000,
+  "execution_seconds": 7.191,
+  "status": "PASS"
+}

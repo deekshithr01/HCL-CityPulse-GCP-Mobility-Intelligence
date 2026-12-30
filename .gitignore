@@ -252,3 +252,7 @@ logs/*.log
 *.duckdb
 *.duckdb.wal
 *.duckdb.tmp/
+
+# Generated streaming runtime artifacts
+/data/streaming/
+/outputs/streaming/unified/

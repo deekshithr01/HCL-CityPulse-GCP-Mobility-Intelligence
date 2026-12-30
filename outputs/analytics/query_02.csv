@@ -1,0 +1,6 @@
+pickup_zone,completed_trips,avg_pickup_wait_minutes,avg_trip_duration_minutes
+WEST,4393,10.67,35.21
+EAST,4426,10.41,35.04
+CENTRAL,4354,10.52,34.99
+NORTH,4433,10.53,34.91
+SOUTH,4336,10.51,34.89

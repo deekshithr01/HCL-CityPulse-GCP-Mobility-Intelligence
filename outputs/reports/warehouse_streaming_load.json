@@ -1,0 +1,13 @@
+{
+  "input_records": 193887,
+  "trip_events": 118884,
+  "non_trip_events": 75003,
+  "valid_unique_events": 118884,
+  "duplicate_events": 0,
+  "rejected_events": 0,
+  "previously_loaded_events": 0,
+  "newly_inserted_events": 118884,
+  "persistent_trip_events": 118884,
+  "reconciliation_status": "PASS",
+  "execution_seconds": 1.498
+}
