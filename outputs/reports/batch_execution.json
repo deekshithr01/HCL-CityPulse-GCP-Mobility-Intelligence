@@ -2,21 +2,21 @@
   "batch_id": "citypulse_day09_001",
   "pipeline": "CityPulse Data Ingestion",
   "status": "SUCCESS",
-  "started_at": "2026-12-30T06:11:00.252540+00:00",
-  "completed_at": "2026-12-30T06:11:03.567481+00:00",
-  "duration_seconds": 3.31,
+  "started_at": "2026-12-30T09:05:18.656396+00:00",
+  "completed_at": "2026-12-30T09:05:20.621998+00:00",
+  "duration_seconds": 1.97,
   "max_attempts": 3,
   "attempts_completed": 1,
   "retry_delay_seconds": 2,
   "attempt_history": [
     {
       "attempt": 1,
-      "started_at": "2026-12-30T06:11:00.252540+00:00",
-      "completed_at": "2026-12-30T06:11:03.567481+00:00",
+      "started_at": "2026-12-30T09:05:18.656577+00:00",
+      "completed_at": "2026-12-30T09:05:20.621660+00:00",
       "status": "SUCCESS",
-      "duration_seconds": 3.31,
+      "duration_seconds": 1.97,
       "exit_code": 0,
-      "stdout": "\nCITYPULSE COMPLETE INGESTION VALIDATION\n=============================================\n\nDataset: trips.csv\nTotal: 25000\nValid: 25000\nQuarantined: 0\nReasons: {}\n\nDataset: gps_events.json\nTotal: 50003\nValid: 50001\nQuarantined: 2\nReasons: {'DUPLICATE_EVENT_ID': 1, 'INVALID_LATITUDE': 1}\n\nDataset: payments.csv\nTotal: 25002\nValid: 25001\nQuarantined: 1\nReasons: {'INVALID_TRIP_REFERENCE': 1}\n\nDataset: vehicles.csv\nTotal: 500\nValid: 500\nQuarantined: 0\nReasons: {}\n\nDataset: drivers.csv\nTotal: 1000\nValid: 1000\nQuarantined: 0\nReasons: {}\n\nDataset: service_incidents.csv\nTotal: 1000\nValid: 1000\nQuarantined: 0\nReasons: {}\n\nDataset: stream_events.json\nTotal: 118884\nValid: 118884\nQuarantined: 0\nReasons: {}\n\nOVERALL SUMMARY\n=============================================\nTotal records: 221389\nValid records: 221386\nQuarantined records: 3\nValidation report: outputs\\reports\\ingestion_validation.json\n",
+      "stdout": "\nCITYPULSE COMPLETE INGESTION VALIDATION\n=============================================\n\nDataset: trips.csv\nTotal: 25000\nValid: 25000\nQuarantined: 0\nReasons: {}\n\nDataset: gps_events.json\nTotal: 50003\nValid: 50001\nQuarantined: 2\nReasons: {'DUPLICATE_EVENT_ID': 1, 'INVALID_LATITUDE': 1}\n\nDataset: payments.csv\nTotal: 25002\nValid: 25001\nQuarantined: 1\nReasons: {'INVALID_TRIP_REFERENCE': 1}\n\nDataset: vehicles.csv\nTotal: 500\nValid: 500\nQuarantined: 0\nReasons: {}\n\nDataset: drivers.csv\nTotal: 1000\nValid: 1000\nQuarantined: 0\nReasons: {}\n\nDataset: service_incidents.csv\nTotal: 1000\nValid: 1000\nQuarantined: 0\nReasons: {}\n\nDataset: stream_events.json\nTotal: 118884\nValid: 118884\nQuarantined: 0\nReasons: {}\n\nOVERALL SUMMARY\n=============================================\nTotal records: 221389\nValid records: 221386\nQuarantined records: 3\nValidation report: outputs/reports/ingestion_validation.json\n",
       "stderr": ""
     }
   ],
