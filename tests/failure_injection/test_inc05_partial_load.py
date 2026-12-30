@@ -1,3 +1,4 @@
+
 import sys
 from pathlib import Path
 
@@ -31,16 +32,31 @@ def con(tmp_path):
 
     try:
 
+        # Initialize warehouse schemas and tables.
         for filename in [
             "01_create_schemas.sql",
             "02_create_raw_tables_duckdb.sql",
             "03_create_refined_tables_duckdb.sql",
         ]:
             connection.execute(
-                (ROOT / "sql/ddl" /
-                 filename).read_text()
+                (ROOT / "sql/ddl" / filename).read_text()
             )
 
+        # Seed matching trips for valid payment records.
+        connection.execute("""
+            INSERT INTO citypulse_refined.trips (
+                trip_id,
+                trip_status,
+                expected_fare
+            )
+            VALUES
+                ('TRIP001', 'COMPLETED', 250.00),
+                ('TRIP002', 'COMPLETED', 350.00),
+                ('TRIP003', 'COMPLETED', 150.00),
+                ('TRIP008', 'COMPLETED', 450.00)
+        """)
+
+        # Load raw payment fixture.
         load_raw(
             connection,
             "payments",
@@ -111,7 +127,8 @@ def test_recovery_execution(con):
     inject_failure(con)
 
     result = execute_recoverable_pipeline(
-        con, BATCH
+        con,
+        BATCH
     )
 
     assert result["pipeline_status"] == "SUCCESS"
@@ -123,7 +140,8 @@ def test_recovered_totals_match(con):
     inject_failure(con)
 
     result = execute_recoverable_pipeline(
-        con, BATCH
+        con,
+        BATCH
     )
 
     assert result["refined_count"] == 4
@@ -140,7 +158,8 @@ def test_repeated_recovery_no_inflation(con):
     for _ in range(3):
 
         result = execute_recoverable_pipeline(
-            con, BATCH
+            con,
+            BATCH
         )
 
         assert result["refined_count"] == 4
@@ -152,7 +171,10 @@ def test_raw_data_unchanged(con):
 
     inject_failure(con)
 
-    execute_recoverable_pipeline(con, BATCH)
+    execute_recoverable_pipeline(
+        con,
+        BATCH
+    )
 
     count = con.execute("""
         SELECT COUNT(*)
@@ -164,7 +186,10 @@ def test_raw_data_unchanged(con):
 
 def test_recovery_preserves_existing_mart(con):
 
-    execute_recoverable_pipeline(con, BATCH)
+    execute_recoverable_pipeline(
+        con,
+        BATCH
+    )
 
     before = warehouse_totals(con)
 
@@ -179,7 +204,10 @@ def test_recovery_clears_error(con):
 
     inject_failure(con)
 
-    execute_recoverable_pipeline(con, BATCH)
+    execute_recoverable_pipeline(
+        con,
+        BATCH
+    )
 
     checkpoint = get_checkpoint(con, BATCH)
 
@@ -191,7 +219,10 @@ def test_rejection_count_not_inflated(con):
     inject_failure(con)
 
     for _ in range(3):
-        execute_recoverable_pipeline(con, BATCH)
+        execute_recoverable_pipeline(
+            con,
+            BATCH
+        )
 
     count = con.execute("""
         SELECT COUNT(*)
@@ -215,13 +246,15 @@ def test_recovery_after_database_reopen(con):
     with duckdb.connect(database) as reopened:
 
         checkpoint = get_checkpoint(
-            reopened, BATCH
+            reopened,
+            BATCH
         )
 
         assert checkpoint["pipeline_status"] == "FAILED"
 
         result = execute_recoverable_pipeline(
-            reopened, BATCH
+            reopened,
+            BATCH
         )
 
         assert result["pipeline_status"] == "SUCCESS"

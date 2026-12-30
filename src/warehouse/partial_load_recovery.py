@@ -1,8 +1,16 @@
+
+"""CityPulse partial-load recovery with trusted revenue publication."""
+
 from pathlib import Path
 
 from warehouse_audit import (
     execute_audited_payment_processing,
 )
+
+from src.reconciliation.payment_reconciliation import (
+    reconcile_connection,
+)
+
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -18,14 +26,20 @@ PUBLICATION_SQL = (
 
 
 class InjectedPublicationFailure(RuntimeError):
-    pass
+    """Simulates INC-05 publication failure before commit."""
+
+
+class TrustedRevenuePublicationBlocked(RuntimeError):
+    """Raised when critical payment reconciliation issues exist."""
 
 
 def initialize_recovery(con):
-    con.execute(RECOVERY_DDL.read_text())
+    """Create recovery checkpoint and mart tables."""
+    con.execute(RECOVERY_DDL.read_text(encoding="utf-8"))
 
 
 def get_checkpoint(con, batch_id):
+    """Return the recovery checkpoint for a batch."""
 
     cursor = con.execute("""
         SELECT *
@@ -33,16 +47,14 @@ def get_checkpoint(con, batch_id):
         WHERE batch_id = ?
     """, [batch_id])
 
-    columns = [
-        item[0] for item in cursor.description
-    ]
-
+    columns = [item[0] for item in cursor.description]
     row = cursor.fetchone()
 
     return dict(zip(columns, row)) if row else None
 
 
 def start_attempt(con, batch_id):
+    """Create or increment a recovery attempt."""
 
     con.execute("""
         INSERT INTO citypulse_refined.pipeline_checkpoints (
@@ -57,7 +69,6 @@ def start_attempt(con, batch_id):
             ?, 'PENDING', 'PENDING',
             'RUNNING', 1, CURRENT_TIMESTAMP
         )
-
         ON CONFLICT (batch_id)
         DO UPDATE SET
             attempt_count = attempt_count + 1,
@@ -77,6 +88,7 @@ def update_checkpoint(
     pipeline_status,
     error=None,
 ):
+    """Update recovery checkpoint status."""
 
     con.execute("""
         UPDATE citypulse_refined.pipeline_checkpoints
@@ -97,12 +109,30 @@ def update_checkpoint(
 
 
 def publish_mart(con, inject_failure=False):
+    """
+    Publish trusted revenue only if payment reconciliation passes.
+
+    Reconciliation is performed before the publication transaction,
+    ensuring that existing mart data is not modified when blocked.
+    """
+
+    report = reconcile_connection(con)
+    gate = report["publication_gate"]
+
+    if not gate["trusted_revenue_publication_allowed"]:
+        issues = ", ".join(gate["critical_issues"])
+
+        raise TrustedRevenuePublicationBlocked(
+            "Trusted revenue publication BLOCKED. "
+            f"Critical issues: {issues}"
+        )
 
     con.execute("BEGIN TRANSACTION")
 
     try:
-
-        con.execute(PUBLICATION_SQL.read_text())
+        con.execute(
+            PUBLICATION_SQL.read_text(encoding="utf-8")
+        )
 
         if inject_failure:
             raise InjectedPublicationFailure(
@@ -112,15 +142,17 @@ def publish_mart(con, inject_failure=False):
         con.execute("COMMIT")
 
     except Exception:
-
         con.execute("ROLLBACK")
         raise
 
 
 def warehouse_totals(con):
+    """Compare refined payment totals with published mart totals."""
 
     refined = con.execute("""
-        SELECT COUNT(*), COALESCE(SUM(amount), 0)
+        SELECT
+            COUNT(*),
+            COALESCE(SUM(amount), 0)
         FROM citypulse_refined.payments
     """).fetchone()
 
@@ -145,6 +177,12 @@ def execute_recoverable_pipeline(
     batch_id,
     inject_failure=False,
 ):
+    """
+    Execute payment refinement and guarded revenue publication.
+
+    A critical payment reconciliation issue prevents mart publication.
+    Recovery checkpoints record the failed publication attempt.
+    """
 
     initialize_recovery(con)
     start_attempt(con, batch_id)
@@ -152,7 +190,6 @@ def execute_recoverable_pipeline(
     refined_status = "PENDING"
 
     try:
-
         execute_audited_payment_processing(con)
 
         refined_status = "SUCCESS"
@@ -191,16 +228,11 @@ def execute_recoverable_pipeline(
         }
 
     except Exception as exc:
-
         update_checkpoint(
             con,
             batch_id,
-            "SUCCESS"
-            if refined_status == "SUCCESS"
-            else "FAILED",
-            "FAILED"
-            if refined_status == "SUCCESS"
-            else "PENDING",
+            "SUCCESS" if refined_status == "SUCCESS" else "FAILED",
+            "FAILED" if refined_status == "SUCCESS" else "PENDING",
             "FAILED",
             str(exc),
         )
