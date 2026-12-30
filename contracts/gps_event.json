@@ -1,0 +1,28 @@
+
+{
+  "contract_name": "CityPulse GPS Event",
+  "schema_version": "1.0",
+  "format": "NDJSON",
+  "required_fields": [
+    "event_id",
+    "trip_id",
+    "vehicle_id",
+    "event_time",
+    "latitude",
+    "longitude",
+    "speed_kmph",
+    "heading",
+    "device_id"
+  ],
+  "field_rules": {
+    "event_id": {"type": "string", "unique": true},
+    "trip_id": {"type": "string", "required": true},
+    "vehicle_id": {"type": "string", "required": true},
+    "event_time": {"type": "string", "format": "ISO-8601 UTC"},
+    "latitude": {"type": "number", "min": -90, "max": 90},
+    "longitude": {"type": "number", "min": -180, "max": 180},
+    "speed_kmph": {"type": "number", "min": 0},
+    "heading": {"type": "integer", "min": 0, "max": 359},
+    "device_id": {"type": "string", "required": true}
+  }
+}
