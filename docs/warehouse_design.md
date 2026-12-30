@@ -180,3 +180,63 @@ python -m pytest tests/unit/test_refined_constraints.py -v
 DuckDB: local implementation.
 
 BigQuery: equivalent DDL prepared, live deployment pending.
+
+## Raw Loading and Payment Deduplication
+
+A reusable raw loader supports CSV and NDJSON
+source files for all seven raw warehouse tables.
+
+### Implemented Features
+
+- Source record preservation
+- Batch identification
+- Source row traceability
+- SHA-256 record hashing
+- Original record payload preservation
+- UTC ingestion timestamps
+- Safe SQL type conversion
+- Deterministic ROW_NUMBER deduplication
+- Invalid-record classification
+
+### Controlled Payment Test Fixture
+
+Expected results:
+
+| Metric | Expected Value |
+|---|---:|
+| Raw records | 10 |
+| Valid unique records | 4 |
+| Duplicate records | 2 |
+| Invalid records | 4 |
+| Valid payment total | INR 1200 |
+
+### Replay Testing
+
+The same fixture is loaded three times.
+
+Expected raw arrivals: 30
+Expected unique payment records: 4
+Expected unique payment total: INR 1200
+
+Raw arrivals are intentionally preserved.
+Deduplicated query results must not inflate.
+
+### Test Command
+
+python -m pytest tests/unit/test_raw_payment_processing.py -v
+
+### Evidence
+
+evidence/screenshots/warehouse/08_raw_loading_deduplication_tests.png
+
+### Current Scope
+
+Payment validation and deduplication are implemented
+as temporary SQL views.
+
+Persistent refined MERGE, transaction-reference
+reconciliation, conflicting payment updates,
+cross-table integrity and durable rejection auditing
+remain subsequent implementation milestones.
+
+This is a local DuckDB implementation.
