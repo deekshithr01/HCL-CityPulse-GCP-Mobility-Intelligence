@@ -1,0 +1,56 @@
+[
+  {
+    "source_file": "trips.csv",
+    "total_records": 25000,
+    "valid_records": 25000,
+    "quarantined_records": 0,
+    "reason_counts": {}
+  },
+  {
+    "source_file": "gps_events.json",
+    "total_records": 50003,
+    "valid_records": 50001,
+    "quarantined_records": 2,
+    "reason_counts": {
+      "DUPLICATE_EVENT_ID": 1,
+      "INVALID_LATITUDE": 1
+    }
+  },
+  {
+    "source_file": "payments.csv",
+    "total_records": 25002,
+    "valid_records": 25001,
+    "quarantined_records": 1,
+    "reason_counts": {
+      "INVALID_TRIP_REFERENCE": 1
+    }
+  },
+  {
+    "source_file": "vehicles.csv",
+    "total_records": 500,
+    "valid_records": 500,
+    "quarantined_records": 0,
+    "reason_counts": {}
+  },
+  {
+    "source_file": "drivers.csv",
+    "total_records": 1000,
+    "valid_records": 1000,
+    "quarantined_records": 0,
+    "reason_counts": {}
+  },
+  {
+    "source_file": "service_incidents.csv",
+    "total_records": 1000,
+    "valid_records": 1000,
+    "quarantined_records": 0,
+    "reason_counts": {}
+  },
+  {
+    "source_file": "stream_events.json",
+    "total_records": 118884,
+    "valid_records": 118884,
+    "quarantined_records": 0,
+    "reason_counts": {}
+  }
+]

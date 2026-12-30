@@ -1,0 +1,65 @@
+[
+  {
+    "source_file": "trips.csv",
+    "batch_id": "citypulse_day09_001",
+    "ingestion_date": "2026-12-30",
+    "ingestion_timestamp": "2026-12-30T05:54:16.754532+00:00",
+    "record_count": 25000,
+    "sha256": "d9c1fa3b3896b9a454b83911e15574ed2421ac7fe07bfed39744e6aa00a48313",
+    "processing_state": "LANDED"
+  },
+  {
+    "source_file": "gps_events.json",
+    "batch_id": "citypulse_day09_001",
+    "ingestion_date": "2026-12-30",
+    "ingestion_timestamp": "2026-12-30T05:54:16.792286+00:00",
+    "record_count": 50003,
+    "sha256": "948259d84dc3d54bf0b13b170d0def644d77b67a008478a7ddeb137dbf1bbcd1",
+    "processing_state": "LANDED"
+  },
+  {
+    "source_file": "payments.csv",
+    "batch_id": "citypulse_day09_001",
+    "ingestion_date": "2026-12-30",
+    "ingestion_timestamp": "2026-12-30T05:54:16.855197+00:00",
+    "record_count": 25002,
+    "sha256": "4072c4b7d3539a52c0cdd23656258571b4109da91ee274486480209537913e51",
+    "processing_state": "LANDED"
+  },
+  {
+    "source_file": "vehicles.csv",
+    "batch_id": "citypulse_day09_001",
+    "ingestion_date": "2026-12-30",
+    "ingestion_timestamp": "2026-12-30T05:54:16.880977+00:00",
+    "record_count": 500,
+    "sha256": "5679b2643233900c553fd35ea103b9a2e08104359a507eb155704e8565bf7dbf",
+    "processing_state": "LANDED"
+  },
+  {
+    "source_file": "drivers.csv",
+    "batch_id": "citypulse_day09_001",
+    "ingestion_date": "2026-12-30",
+    "ingestion_timestamp": "2026-12-30T05:54:16.899281+00:00",
+    "record_count": 1000,
+    "sha256": "5128247efed54d504034417e5a697e061d4b8865f39dd306b14245eacde12f3c",
+    "processing_state": "LANDED"
+  },
+  {
+    "source_file": "service_incidents.csv",
+    "batch_id": "citypulse_day09_001",
+    "ingestion_date": "2026-12-30",
+    "ingestion_timestamp": "2026-12-30T05:54:16.913414+00:00",
+    "record_count": 1000,
+    "sha256": "ec3cb554b872f016be375f7b320f21fecee7eb3db16ada6da62eb7f08494e300",
+    "processing_state": "LANDED"
+  },
+  {
+    "source_file": "stream_events.json",
+    "batch_id": "citypulse_day09_001",
+    "ingestion_date": "2026-12-30",
+    "ingestion_timestamp": "2026-12-30T05:54:16.954466+00:00",
+    "record_count": 118884,
+    "sha256": "db2871860af6694cfd601eb76431b5897df39d7f7b22d923151a817ae6c8ac75",
+    "processing_state": "LANDED"
+  }
+]
