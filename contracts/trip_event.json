@@ -1,0 +1,39 @@
+
+{
+  "contract_name": "CityPulse Trip Status Event",
+  "schema_version": "1.0",
+  "format": "NDJSON",
+  "required_fields": [
+    "event_id",
+    "event_type",
+    "event_time",
+    "publish_time",
+    "schema_version",
+    "payload"
+  ],
+  "field_rules": {
+    "event_id": {"type": "string", "unique": true},
+    "event_type": {"type": "string", "allowed": ["TRIP_STATUS"]},
+    "event_time": {"type": "string", "format": "ISO-8601 UTC"},
+    "publish_time": {"type": "string", "format": "ISO-8601 UTC"},
+    "schema_version": {"type": "string", "allowed": ["1.0"]},
+    "payload": {
+      "type": "object",
+      "required_fields": [
+        "trip_id",
+        "trip_status",
+        "source_sequence",
+        "driver_id",
+        "vehicle_id"
+      ],
+      "trip_status_allowed": [
+        "BOOKED",
+        "DRIVER_ASSIGNED",
+        "ARRIVED",
+        "STARTED",
+        "COMPLETED",
+        "CANCELLED"
+      ]
+    }
+  }
+}
