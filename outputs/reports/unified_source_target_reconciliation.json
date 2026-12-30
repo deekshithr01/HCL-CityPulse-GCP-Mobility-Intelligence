@@ -1,0 +1,76 @@
+{
+    "report_name": "CityPulse Source-to-Target Reconciliation",
+    "generated_at": "2026-12-30T09:06:01.115293+00:00",
+    "database": "/Users/nandithagn/Desktop/HCL-CityPulse-GCP-Mobility-Intelligence/data/citypulse_unified.duckdb",
+    "table_results": [
+        {
+            "table": "trips",
+            "raw_records": 25000,
+            "refined_records": 25000,
+            "difference": 0,
+            "explained_exceptions": 0,
+            "unexplained_difference": 0,
+            "status": "MATCH"
+        },
+        {
+            "table": "payments",
+            "raw_records": 25002,
+            "refined_records": 25002,
+            "difference": 0,
+            "explained_exceptions": 0,
+            "unexplained_difference": 0,
+            "status": "MATCH"
+        },
+        {
+            "table": "gps_events",
+            "raw_records": 50003,
+            "refined_records": 50001,
+            "difference": -2,
+            "explained_exceptions": 2,
+            "unexplained_difference": 0,
+            "status": "RECONCILED_WITH_EXCEPTIONS"
+        },
+        {
+            "table": "vehicles",
+            "raw_records": 500,
+            "refined_records": 500,
+            "difference": 0,
+            "explained_exceptions": 0,
+            "unexplained_difference": 0,
+            "status": "MATCH"
+        },
+        {
+            "table": "drivers",
+            "raw_records": 1000,
+            "refined_records": 1000,
+            "difference": 0,
+            "explained_exceptions": 0,
+            "unexplained_difference": 0,
+            "status": "MATCH"
+        },
+        {
+            "table": "service_incidents",
+            "raw_records": 1000,
+            "refined_records": 1000,
+            "difference": 0,
+            "explained_exceptions": 0,
+            "unexplained_difference": 0,
+            "status": "MATCH"
+        }
+    ],
+    "gps_exception_details": {
+        "invalid_gps_records_rejected": 1,
+        "duplicate_raw_gps_copies": 1,
+        "total_explained_gps_exceptions": 2
+    },
+    "summary": {
+        "total_raw_records": 102505,
+        "total_refined_records": 102503,
+        "total_difference": -2,
+        "total_explained_exceptions": 2,
+        "total_unexplained_difference": 0,
+        "matched_tables": 5,
+        "tables_requiring_review": 0
+    },
+    "overall_status": "PASS_WITH_EXPLAINED_EXCEPTIONS"
+}

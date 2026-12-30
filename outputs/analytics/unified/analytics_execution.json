@@ -1,0 +1,62 @@
+{
+  "status": "SUCCESS",
+  "total_queries": 10,
+  "successful_queries": 9,
+  "failed_queries": 0,
+  "blocked_queries": 1,
+  "trusted_revenue_publication_allowed": false,
+  "trusted_revenue_published": false,
+  "gate_error": null,
+  "query_results": [
+    {
+      "query": 1,
+      "status": "PASS",
+      "rows": 18749
+    },
+    {
+      "query": 2,
+      "status": "PASS",
+      "rows": 5
+    },
+    {
+      "query": 3,
+      "status": "PASS",
+      "rows": 15
+    },
+    {
+      "query": 4,
+      "status": "PASS",
+      "rows": 15
+    },
+    {
+      "query": 5,
+      "status": "PASS",
+      "rows": 16787
+    },
+    {
+      "query": 6,
+      "status": "BLOCKED",
+      "reason": "Trusted revenue gate denied publication"
+    },
+    {
+      "query": 7,
+      "status": "PASS",
+      "rows": 500
+    },
+    {
+      "query": 8,
+      "status": "PASS",
+      "rows": 60
+    },
+    {
+      "query": 9,
+      "status": "PASS",
+      "rows": 5
+    },
+    {
+      "query": 10,
+      "status": "PASS",
+      "rows": 1
+    }
+  ]
+}
