@@ -1,3 +1,4 @@
+import pyarrow as pa
 import hashlib
 import math
 from datetime import datetime, timezone
@@ -368,10 +369,54 @@ def process_entity(con, table):
 
     if accepted:
 
-        con.executemany(
-            statement,
-            list(accepted.values()),
+        rows = list(accepted.values())
+        chunk_size = 10000
+
+        fields = [
+            field for field in insert_fields
+            if field != "updated_at"
+        ]
+
+        quoted_fields = ", ".join(
+            f'"{field}"' for field in fields
         )
+
+        for offset in range(0, len(rows), chunk_size):
+
+            chunk = rows[offset:offset + chunk_size]
+
+            if any(len(row) != len(fields) for row in chunk):
+                raise RuntimeError(
+                    "Bulk insertion column count mismatch"
+                )
+
+            arrow_table = pa.table({
+                field: [
+                    row[index] for row in chunk
+                ]
+                for index, field in enumerate(fields)
+            })
+
+            con.fetchall()
+
+            con.register(
+                "_citypulse_refined_bulk_stage",
+                arrow_table
+            )
+
+            try:
+                con.execute(
+                    f"INSERT INTO citypulse_refined.{table} "
+                    f"({quoted_fields}, updated_at) "
+                    f"SELECT {quoted_fields}, now() "
+                    f"FROM _citypulse_refined_bulk_stage "
+                    f"ON CONFLICT ({key}) DO NOTHING"
+                ).fetchall()
+
+            finally:
+                con.unregister(
+                    "_citypulse_refined_bulk_stage"
+                )
 
     metrics["output_count"] = len(accepted)
 
