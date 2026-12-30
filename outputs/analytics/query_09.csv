@@ -1,0 +1,6 @@
+zone,booking_demand,active_vehicle_supply,demand_supply_difference,bookings_per_active_vehicle
+NORTH,5038,96,4942,52.48
+EAST,5019,103,4916,48.73
+WEST,5022,115,4907,43.67
+SOUTH,4961,91,4870,54.52
+CENTRAL,4960,95,4865,52.21
