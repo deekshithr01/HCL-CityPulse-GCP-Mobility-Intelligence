@@ -122,3 +122,61 @@ python src/warehouse/initialize_raw_tables.py
 
 - evidence/screenshots/warehouse/03_raw_tables_verification.png
 - evidence/screenshots/warehouse/04_bigquery_partition_clustering_ddl.png
+
+## Refined Warehouse Implementation
+
+The refined warehouse contains ten tables covering
+validated source records, trip events, lifecycle state,
+rejected records and processing-run audits.
+
+### Data Types
+
+- Identifiers: VARCHAR / STRING
+- Timestamps: TIMESTAMPTZ / TIMESTAMP
+- Monetary values: DECIMAL(18,2) / NUMERIC
+- Coordinates and measurements: DOUBLE / FLOAT64
+- Counts: BIGINT / INT64
+- Flags: BOOLEAN / BOOL
+
+### Business Keys
+
+Each refined table has a defined primary key.
+
+DuckDB enforces primary-key uniqueness and CHECK
+constraints.
+
+BigQuery primary keys are informational and NOT ENFORCED.
+Equivalent business validation and deduplication must
+be implemented through transformation SQL.
+
+### Validation Rules
+
+- Non-negative payment amounts and expected fares
+- Valid GPS coordinate ranges
+- Non-negative speed and valid heading
+- Positive vehicle capacity
+- Supported trip lifecycle states
+- Non-negative lifecycle durations
+- Valid timestamp chronology
+- Non-negative processing counts
+
+Mandatory-field completeness and cross-table integrity
+will be checked during raw-to-refined transformations.
+
+### Verification Commands
+
+python src/warehouse/generate_refined_ddl.py
+python src/warehouse/initialize_refined_tables.py
+python -m pytest tests/unit/test_refined_constraints.py -v
+
+### Evidence
+
+- evidence/screenshots/warehouse/05_refined_tables_verification.png
+- evidence/screenshots/warehouse/06_refined_constraint_testing.png
+- evidence/screenshots/warehouse/07_bigquery_refined_ddl.png
+
+### Deployment Status
+
+DuckDB: local implementation.
+
+BigQuery: equivalent DDL prepared, live deployment pending.
